@@ -1,0 +1,624 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.root{padding:1rem 0}
+
+.phase-nav{display:flex;gap:0;margin-bottom:1.5rem;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-lg);overflow:hidden}
+.pnav{flex:1;padding:10px 6px;font-size:12px;font-weight:500;text-align:center;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary);border-right:0.5px solid var(--color-border-tertiary);transition:all 0.15s;line-height:1.3}
+.pnav:last-child{border-right:none}
+.pnav .icon{font-size:16px;display:block;margin-bottom:3px}
+.pnav.active{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.pnav.p0.active{border-bottom:2px solid #185FA5}
+.pnav.p1.active{border-bottom:2px solid #0F6E56}
+.pnav.p2.active{border-bottom:2px solid #993C1D}
+.pnav.p3.active{border-bottom:2px solid #854F0B}
+.pnav.p4.active{border-bottom:2px solid #3C3489}
+
+.content{display:none}
+.content.show{display:block}
+
+.phase-header{margin-bottom:1rem}
+.phase-title{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.phase-sub{font-size:13px;color:var(--color-text-secondary)}
+
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.step-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--color-background-secondary);cursor:pointer;user-select:none}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.step-name{font-size:13px;font-weight:500;color:var(--color-text-primary);flex:1}
+.step-tag{font-size:10px;padding:2px 8px;border-radius:10px;margin-left:auto}
+.step-arr{font-size:11px;color:var(--color-text-secondary);margin-left:6px;transition:transform 0.2s}
+.step-arr.open{transform:rotate(90deg)}
+
+.step-body{display:none;padding:14px;border-top:0.5px solid var(--color-border-tertiary)}
+.step-body.open{display:block}
+
+.model-block{margin-bottom:12px}
+.mb-label{font-size:10px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.model-card{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);margin-bottom:6px;background:var(--color-background-primary)}
+.model-name{font-size:12px;font-weight:500;flex:1}
+.cost-pill{font-size:10px;padding:2px 7px;border-radius:8px;font-weight:500}
+.saving-pill{font-size:10px;padding:2px 7px;border-radius:8px;margin-left:4px}
+
+.why{font-size:12px;color:var(--color-text-secondary);margin-bottom:10px;line-height:1.5;padding:8px 10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)}
+.prompt-tip{font-size:12px;color:var(--color-text-secondary);line-height:1.5;border-left:2px solid var(--color-border-secondary);padding-left:10px;margin-top:8px}
+.prompt-tip b{color:var(--color-text-primary);font-weight:500}
+
+.token-bar{margin-top:10px}
+.tb-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:5px;display:flex;justify-content:space-between}
+.tb-track{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.tb-fill{height:100%;border-radius:3px;transition:width 0.4s}
+
+.c-free{background:#D6F0E0;color:#0F6E56}
+.c-low{background:#E6F1FB;color:#185FA5}
+.c-med{background:#EEEDFE;color:#3C3489}
+.c-high{background:#FAECE7;color:#993C1D}
+.c-byok{background:#FAEEDA;color:#854F0B}
+.c-save{background:#EAF3DE;color:#3B6D11}
+
+.s0 .step-num{background:#E6F1FB;color:#185FA5}
+.s1 .step-num{background:#D6F0E0;color:#0F6E56}
+.s2 .step-num{background:#FAECE7;color:#993C1D}
+.s3 .step-num{background:#FAEEDA;color:#854F0B}
+.s4 .step-num{background:#EEEDFE;color:#3C3489}
+
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.2rem}
+.leg-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-secondary)}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+</style>
+
+<div class="root">
+
+<div class="legend">
+  <div class="leg-item"><div class="leg-dot" style="background:#0F6E56"></div>Free</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#185FA5"></div>$ low</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#3C3489"></div>$$ mid</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#993C1D"></div>$$$ high</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#854F0B"></div>BYOK</div>
+  <div class="leg-item"><div class="leg-dot" style="background:#3B6D11"></div>Token saver</div>
+</div>
+
+<div class="phase-nav">
+  <div class="pnav p0 active" onclick="switchPhase(0)"><span class="icon">📋</span>Planning</div>
+  <div class="pnav p1" onclick="switchPhase(1)"><span class="icon">⚡</span>Code Gen</div>
+  <div class="pnav p2" onclick="switchPhase(2)"><span class="icon">🐛</span>Bug Fix</div>
+  <div class="pnav p3" onclick="switchPhase(3)"><span class="icon">🚀</span>Deploy</div>
+  <div class="pnav p4" onclick="switchPhase(4)"><span class="icon">💰</span>Cost Guide</div>
+</div>
+
+<!-- PHASE 0: PLANNING -->
+<div class="content show" id="ph0">
+  <div class="phase-header">
+    <div class="phase-title">Planning & Architecture</div>
+    <div class="phase-sub">Requirement breakdown → Architecture → Task decomposition</div>
+  </div>
+  <div class="steps">
+
+    <div class="step s0">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">1</div>
+        <span class="step-name">Requirement analysis</span>
+        <span class="step-tag c-low">$ optimized</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Convert vague requirements into structured user stories, acceptance criteria, and edge cases. This step needs good language understanding — not frontier reasoning.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">Claude Haiku 4.5</span><span class="cost-pill c-med">$$</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt (even cheaper)</div>
+          <div class="model-card"><span class="model-name">Kimi K2.5</span><span class="cost-pill c-free">Free</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Low</span></div><div class="tb-track"><div class="tb-fill" style="width:25%;background:#185FA5"></div></div></div>
+        <div class="prompt-tip" style="margin-top:10px"><b>Prompt tip:</b> "Break this feature request into user stories with acceptance criteria. List edge cases. Keep each story under 3 lines."<br><br><b>Why short prompts save tokens:</b> Ask for bullet format, not prose. Request only what you need.</div>
+      </div>
+    </div>
+
+    <div class="step s0">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">2</div>
+        <span class="step-name">System design & architecture</span>
+        <span class="step-tag c-high">$$$ needed</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">High-stakes decision. Wrong architecture costs 10× more to fix later. Worth spending tokens here. Use extended thinking to reason through trade-offs.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">Claude Opus 4.5</span><span class="cost-pill c-high">$$$</span></div>
+          <div class="mb-label">Cost-optimized alt</div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4.6 Thinking</span><span class="cost-pill c-high">$$$</span><span class="saving-pill c-save">Sonnet = cheaper than Opus</span></div>
+          <div class="mb-label">Budget alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.1 High Thinking</span><span class="cost-pill c-med">$$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>High — justified</span></div><div class="tb-track"><div class="tb-fill" style="width:80%;background:#993C1D"></div></div></div>
+        <div class="prompt-tip"><b>Token saving tip:</b> Provide existing constraints upfront (stack, team size, infra). Don't let the model guess — it generates more tokens exploring alternatives you don't need.</div>
+      </div>
+    </div>
+
+    <div class="step s0">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">3</div>
+        <span class="step-name">Task decomposition & sprint planning</span>
+        <span class="step-tag c-free">Free</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Break architecture into actionable dev tasks. Simple structured output — cheapest capable model wins here.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">SWE-1.5</span><span class="cost-pill c-free">Free</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">Claude Haiku 4.5</span><span class="cost-pill c-med">$$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Minimal</span></div><div class="tb-track"><div class="tb-fill" style="width:15%;background:#0F6E56"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> "Given this architecture, list dev tasks as: [Component] → [Action] → [Acceptance criteria]. Max 10 tasks." — Structured format = fewer tokens wasted on prose.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 1: CODE GENERATION -->
+<div class="content" id="ph1">
+  <div class="phase-header">
+    <div class="phase-title">Code Generation</div>
+    <div class="phase-sub">Scaffold → Feature build → Test writing → Code review</div>
+  </div>
+  <div class="steps">
+
+    <div class="step s1">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">1</div>
+        <span class="step-name">Project scaffolding</span>
+        <span class="step-tag c-free">Free</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Boilerplate, folder structure, config files. SWE-1.5 is 13× faster than Sonnet and purpose-built for Cascade. Zero reason to pay here.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">SWE-1.5</span><span class="cost-pill c-free">Free</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">Kimi K2.5</span><span class="cost-pill c-free">Free</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Zero</span></div><div class="tb-track"><div class="tb-fill" style="width:5%;background:#0F6E56"></div></div></div>
+        <div class="prompt-tip"><b>Token saving tip:</b> Specify the exact stack. "Next.js 14, TypeScript, Tailwind, Prisma, PostgreSQL — scaffold the project structure." Vague prompts = model asks clarifying questions = more tokens.</div>
+      </div>
+    </div>
+
+    <div class="step s1">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">2</div>
+        <span class="step-name">Routine feature code</span>
+        <span class="step-tag c-free">Free → $</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">CRUD operations, UI components, API routes. SWE-1.5 handles 80% of this. Step up to SWE-1.5 Fast or GPT-5.3-Codex only when output quality drops.</div>
+        <div class="model-block">
+          <div class="mb-label">Default (free)</div>
+          <div class="model-card"><span class="model-name">SWE-1.5</span><span class="cost-pill c-free">Free</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Step up if quality drops</div>
+          <div class="model-card"><span class="model-name">GPT-5.3-Codex Medium ✓</span><span class="cost-pill c-med">$$</span></div>
+          <div class="mb-label">Budget alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.1-Codex Low</span><span class="cost-pill c-low">$</span><span class="saving-pill c-save">Token saver</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Low</span></div><div class="tb-track"><div class="tb-fill" style="width:20%;background:#0F6E56"></div></div></div>
+        <div class="prompt-tip"><b>Token saving tip:</b> Pass only the relevant file(s) as context — not the full codebase. Use @file mentions in Cascade selectively. Each extra file = more input tokens.</div>
+      </div>
+    </div>
+
+    <div class="step s1">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">3</div>
+        <span class="step-name">Complex feature implementation</span>
+        <span class="step-tag c-high">$$$ justified</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Multi-file, multi-system features. Auth flows, payment integration, state management, real-time systems. Quality gap is real — Claude Sonnet 4.5 produces far fewer iterations here.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4.5</span><span class="cost-pill c-high">$$$</span></div>
+          <div class="mb-label">Cost-optimized alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.1-Codex Max High</span><span class="cost-pill c-high">$$$</span></div>
+          <div class="mb-label">Budget alt (try first)</div>
+          <div class="model-card"><span class="model-name">GPT-5.4 Mini High Thinking</span><span class="cost-pill c-low">$</span><span class="saving-pill c-save">Token saver</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>High</span></div><div class="tb-track"><div class="tb-fill" style="width:70%;background:#993C1D"></div></div></div>
+        <div class="prompt-tip"><b>Token saving tip:</b> Always try GPT-5.4 Mini ($) before Claude Sonnet ($$$). Mini punches above its price. Only step up if the output has structural errors.</div>
+      </div>
+    </div>
+
+    <div class="step s1">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">4</div>
+        <span class="step-name">Unit & integration test writing</span>
+        <span class="step-tag c-low">$ optimized</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Test generation is repetitive and structured. Codex models are trained heavily on tests. No need for frontier intelligence here.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">GPT-5.1-Codex Medium</span><span class="cost-pill c-low">$</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt (free)</div>
+          <div class="model-card"><span class="model-name">SWE-1.5</span><span class="cost-pill c-free">Free</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Low</span></div><div class="tb-track"><div class="tb-fill" style="width:25%;background:#185FA5"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> "Write Jest unit tests for this function. Cover: happy path, null input, boundary values, error case. Use describe/it blocks." — Structured prompt = structured output = no wasted tokens.</div>
+      </div>
+    </div>
+
+    <div class="step s1">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">5</div>
+        <span class="step-name">Code review & quality check</span>
+        <span class="step-tag c-high">$$$ for critical</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Security, performance, and logic review. Thinking mode catches subtle bugs. Use on PRs before merge — not for every commit.</div>
+        <div class="model-block">
+          <div class="mb-label">Production / security review</div>
+          <div class="model-card"><span class="model-name">Claude Opus 4.6 Thinking</span><span class="cost-pill c-high">$$$</span></div>
+          <div class="mb-label">Routine PR review</div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4.6 Thinking</span><span class="cost-pill c-high">$$$</span><span class="saving-pill c-save">Cheaper than Opus</span></div>
+          <div class="mb-label">Budget alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.1 High Thinking</span><span class="cost-pill c-med">$$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>High — use selectively</span></div><div class="tb-track"><div class="tb-fill" style="width:75%;background:#993C1D"></div></div></div>
+        <div class="prompt-tip"><b>Token saving tip:</b> Don't review entire files. Paste only the changed diff. "Review this diff for: security issues, logic errors, performance. Be concise."</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 2: BUG FIXING -->
+<div class="content" id="ph2">
+  <div class="phase-header">
+    <div class="phase-title">Bug & Error Fixing</div>
+    <div class="phase-sub">Reproduce → Diagnose → Fix → Verify</div>
+  </div>
+  <div class="steps">
+
+    <div class="step s2">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">1</div>
+        <span class="step-name">Quick error / syntax fix</span>
+        <span class="step-tag c-free">Free</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Compilation errors, type errors, import issues. Instant fix — cheapest model is more than enough. Don't burn quota on this.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">SWE-1.5</span><span class="cost-pill c-free">Free</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">Claude Haiku 4.5</span><span class="cost-pill c-med">$$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Minimal</span></div><div class="tb-track"><div class="tb-fill" style="width:10%;background:#0F6E56"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> Paste the error + the failing line only. Not the entire file. "Fix this TypeScript error: [error]. Line: [code]."</div>
+      </div>
+    </div>
+
+    <div class="step s2">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">2</div>
+        <span class="step-name">Runtime / logic bug</span>
+        <span class="step-tag c-med">$$ optimized</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Wrong output, unexpected behavior, race conditions. Needs reasoning but not frontier-level. GPT-5.1 thinking traces through execution flow efficiently.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">GPT-5.1 High Thinking</span><span class="cost-pill c-med">$$</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4.6 Thinking</span><span class="cost-pill c-high">$$$</span></div>
+          <div class="mb-label">Budget alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.4 Mini High Thinking</span><span class="cost-pill c-low">$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Medium</span></div><div class="tb-track"><div class="tb-fill" style="width:45%;background:#3C3489"></div></div></div>
+        <div class="prompt-tip"><b>Token saving tip:</b> Include: expected vs actual output + minimal reproducible snippet. Skip unrelated code. "Expected: X. Got: Y. Here's the relevant function: [snippet]."</div>
+      </div>
+    </div>
+
+    <div class="step s2">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">3</div>
+        <span class="step-name">Hard / intermittent bug</span>
+        <span class="step-tag c-high">$$$ needed</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Heisenbug, memory leak, concurrency issue, framework-deep problem. Thinking mode is essential. Claude Opus traces multi-step execution paths other models miss.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">Claude Opus 4.6 Thinking</span><span class="cost-pill c-high">$$$</span></div>
+          <div class="mb-label">Cost alt (BYOK = free quota)</div>
+          <div class="model-card"><span class="model-name">Claude Opus 4 Thinking (BYOK)</span><span class="cost-pill c-byok">BYOK</span><span class="saving-pill c-save">Zero Windsurf quota</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.4 High Thinking</span><span class="cost-pill c-high">$$$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>High — worth it</span></div><div class="tb-track"><div class="tb-fill" style="width:85%;background:#993C1D"></div></div></div>
+        <div class="prompt-tip"><b>Token saving tip:</b> If you have Anthropic API key, use BYOK — consumes zero Windsurf quota. Write a minimal reproduction before asking — models waste tokens exploring when bug is unclear.</div>
+      </div>
+    </div>
+
+    <div class="step s2">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">4</div>
+        <span class="step-name">Performance issue / optimization</span>
+        <span class="step-tag c-med">$$ optimized</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Slow queries, memory bloat, render bottlenecks. Needs algorithmic reasoning — o3 is specialist-level on efficiency problems.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">o3</span><span class="cost-pill c-med">$$</span><span class="saving-pill c-save">Specialist — worth cost</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.1 High Thinking</span><span class="cost-pill c-med">$$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Medium</span></div><div class="tb-track"><div class="tb-fill" style="width:50%;background:#3C3489"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> Include profiler output or benchmark results. "This function takes 800ms. Here's the profiler output: [data]. Optimize for time complexity."</div>
+      </div>
+    </div>
+
+    <div class="step s2">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">5</div>
+        <span class="step-name">Security vulnerability fix</span>
+        <span class="step-tag c-high">$$$ — no compromise</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">SQL injection, XSS, auth bypass, secret exposure. Never cut costs here. One miss = breach. Use the best model you have.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">Claude Opus 4.6 Thinking</span><span class="cost-pill c-high">$$$</span></div>
+          <div class="mb-label">Alt (BYOK = zero quota)</div>
+          <div class="model-card"><span class="model-name">Claude Opus 4 Thinking (BYOK)</span><span class="cost-pill c-byok">BYOK</span><span class="saving-pill c-save">Zero Windsurf quota</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>High — non-negotiable</span></div><div class="tb-track"><div class="tb-fill" style="width:90%;background:#993C1D"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> "Audit this endpoint for OWASP Top 10 vulnerabilities. For each issue found: describe the attack vector, severity, and the exact fix."</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 3: DEPLOYMENT -->
+<div class="content" id="ph3">
+  <div class="phase-header">
+    <div class="phase-title">Deployment</div>
+    <div class="phase-sub">CI/CD config → Infra as code → Monitoring → Docs</div>
+  </div>
+  <div class="steps">
+
+    <div class="step s3">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">1</div>
+        <span class="step-name">CI/CD pipeline config</span>
+        <span class="step-tag c-low">$ optimized</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">GitHub Actions, Dockerfile, .yml files. Structured, templated output. Codex handles this perfectly at low cost.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">GPT-5.1-Codex Medium</span><span class="cost-pill c-low">$</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt (free)</div>
+          <div class="model-card"><span class="model-name">SWE-1.5</span><span class="cost-pill c-free">Free</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Low</span></div><div class="tb-track"><div class="tb-fill" style="width:20%;background:#185FA5"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> "Generate a GitHub Actions workflow for: Node 20, test → build → deploy to AWS ECS. Include caching and env var injection."</div>
+      </div>
+    </div>
+
+    <div class="step s3">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">2</div>
+        <span class="step-name">Infrastructure as code (IaC)</span>
+        <span class="step-tag c-med">$$ optimized</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Terraform, Pulumi, CDK. Needs accurate cloud resource knowledge and security awareness. Gemini 2.5 Pro has excellent GCP/AWS coverage at mid cost.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">Gemini 2.5 Pro</span><span class="cost-pill c-med">$$</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4.5</span><span class="cost-pill c-high">$$$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Medium</span></div><div class="tb-track"><div class="tb-fill" style="width:45%;background:#3C3489"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> "Write Terraform for: VPC, 2 private subnets, ECS cluster, RDS PostgreSQL with encryption. Apply least-privilege IAM roles."</div>
+      </div>
+    </div>
+
+    <div class="step s3">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">3</div>
+        <span class="step-name">Deployment error / rollback fix</span>
+        <span class="step-tag c-high">$$$ fast</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Production is down — time is money. Use the fastest thinking model. Claude Sonnet 4.6 Thinking gives Opus-level reasoning at faster speed.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model (speed + intelligence)</div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4.6 Thinking</span><span class="cost-pill c-high">$$$</span><span class="saving-pill c-save">Faster than Opus</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.4 High Thinking</span><span class="cost-pill c-high">$$$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>High — every second counts</span></div><div class="tb-track"><div class="tb-fill" style="width:80%;background:#993C1D"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> "Deployment failed with: [full error log]. Stack: [info]. What's the root cause and exact fix? Give rollback steps if fix takes &gt;5 min."</div>
+      </div>
+    </div>
+
+    <div class="step s3">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">4</div>
+        <span class="step-name">Monitoring & logging setup</span>
+        <span class="step-tag c-free">Free → $</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Prometheus config, Datadog dashboards, CloudWatch alarms, structured logging. Repetitive config work — SWE-1.5 does it well for free.</div>
+        <div class="model-block">
+          <div class="mb-label">Best model</div>
+          <div class="model-card"><span class="model-name">SWE-1.5</span><span class="cost-pill c-free">Free</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">Alt</div>
+          <div class="model-card"><span class="model-name">GPT-5.1-Codex Medium</span><span class="cost-pill c-low">$</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Minimal</span></div><div class="tb-track"><div class="tb-fill" style="width:15%;background:#0F6E56"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> "Add structured JSON logging to this Express app. Log: request method, path, status, duration, user_id. Use winston."</div>
+      </div>
+    </div>
+
+    <div class="step s3">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">5</div>
+        <span class="step-name">API & technical documentation</span>
+        <span class="step-tag c-med">$$ optimized</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">README, API reference, OpenAPI spec, runbooks. Claude excels at clear technical writing — Haiku is sufficient for docs, Sonnet for complex user-facing guides.</div>
+        <div class="model-block">
+          <div class="mb-label">API reference / README</div>
+          <div class="model-card"><span class="model-name">Claude Haiku 4.5</span><span class="cost-pill c-med">$$</span><span class="saving-pill c-save">Token saver</span></div>
+          <div class="mb-label">User guide / architecture doc</div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4.6 Thinking</span><span class="cost-pill c-high">$$$</span></div>
+          <div class="mb-label">Alt (free)</div>
+          <div class="model-card"><span class="model-name">Kimi K2.5</span><span class="cost-pill c-free">Free</span></div>
+        </div>
+        <div class="token-bar"><div class="tb-label"><span>Token cost</span><span>Low–Medium</span></div><div class="tb-track"><div class="tb-fill" style="width:30%;background:#185FA5"></div></div></div>
+        <div class="prompt-tip"><b>Prompt tip:</b> "Write OpenAPI 3.0 spec for this Express router. Include: path, method, request body schema, response schemas, error codes." — Schema output = no prose tokens wasted.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PHASE 4: COST GUIDE -->
+<div class="content" id="ph4">
+  <div class="phase-header">
+    <div class="phase-title">Token Cost Optimization Rules</div>
+    <div class="phase-sub">How to save quota across all phases</div>
+  </div>
+  <div class="steps">
+
+    <div class="step s4">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">1</div>
+        <span class="step-name">The tiered model rule</span>
+        <span class="step-tag c-save">Always apply</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Never start with a $$$ model. Escalate only when the cheaper model fails. Most tasks complete at Free or $.</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin:10px 0">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;min-width:80px;color:var(--color-text-secondary)">Step 1</span><div class="model-card" style="flex:1;margin:0"><span class="model-name">SWE-1.5 / Kimi K2.5</span><span class="cost-pill c-free">Free</span></div></div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;min-width:80px;color:var(--color-text-secondary)">Step 2</span><div class="model-card" style="flex:1;margin:0"><span class="model-name">GPT-5.4 Mini / GPT-5.1-Codex Low</span><span class="cost-pill c-low">$</span></div></div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;min-width:80px;color:var(--color-text-secondary)">Step 3</span><div class="model-card" style="flex:1;margin:0"><span class="model-name">GPT-5.1 High / Gemini 2.5 Pro</span><span class="cost-pill c-med">$$</span></div></div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;min-width:80px;color:var(--color-text-secondary)">Step 4</span><div class="model-card" style="flex:1;margin:0"><span class="model-name">Claude Sonnet 4.6 / GPT-5.4</span><span class="cost-pill c-high">$$$</span></div></div>
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;min-width:80px;color:var(--color-text-secondary)">Step 5</span><div class="model-card" style="flex:1;margin:0"><span class="model-name">Claude Opus BYOK (own API key)</span><span class="cost-pill c-byok">BYOK</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step s4">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">2</div>
+        <span class="step-name">Prompt structure saves 40–60% tokens</span>
+        <span class="step-tag c-save">High impact</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">How you write the prompt directly controls input + output token count. These rules apply to every model, every phase.</div>
+        <div class="prompt-tip"><b>Paste only what's needed:</b> Pass the relevant file or function — not your whole repo. Each extra file multiplies input tokens.<br><br><b>Ask for structured output:</b> "Return a JSON object / bullet list / numbered steps" — prose responses use 2–3× more output tokens.<br><br><b>Set length limits:</b> "In under 200 words / 20 lines / 5 bullet points" — models fill space if you don't constrain them.<br><br><b>State constraints upfront:</b> "Stack: Next.js, TypeScript, Tailwind. Do not use class components." — Avoids the model exploring options you don't want.<br><br><b>One task per message:</b> Multi-part prompts cause models to hedge. Split into sequential messages.<br><br><b>Use @file mentions selectively:</b> In Cascade, each @mention adds the full file to context. Only include files directly relevant to the task.</div>
+      </div>
+    </div>
+
+    <div class="step s4">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">3</div>
+        <span class="step-name">BYOK = unlimited high-end model usage</span>
+        <span class="step-tag c-byok">BYOK</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">If you have an Anthropic API subscription, BYOK models consume zero Windsurf quota. Best kept secret for heavy users.</div>
+        <div class="model-block">
+          <div class="mb-label">Available BYOK models (zero Windsurf quota)</div>
+          <div class="model-card"><span class="model-name">Claude Opus 4 Thinking</span><span class="cost-pill c-byok">BYOK</span><span class="saving-pill c-save">Zero quota</span></div>
+          <div class="model-card"><span class="model-name">Claude Opus 4</span><span class="cost-pill c-byok">BYOK</span><span class="saving-pill c-save">Zero quota</span></div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4 Thinking</span><span class="cost-pill c-byok">BYOK</span><span class="saving-pill c-save">Zero quota</span></div>
+          <div class="model-card"><span class="model-name">Claude Sonnet 4</span><span class="cost-pill c-byok">BYOK</span><span class="saving-pill c-save">Zero quota</span></div>
+        </div>
+        <div class="prompt-tip">Set up at: <b>windsurf.com/subscription/provider-api-keys</b> → Add Anthropic API key → BYOK models appear in dropdown.</div>
+      </div>
+    </div>
+
+    <div class="step s4">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">4</div>
+        <span class="step-name">Thinking mode — when to use it</span>
+        <span class="step-tag c-save">Token decision</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">Thinking mode adds internal reasoning tokens before the response. It is slower and costs more — but significantly better on hard problems.</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+          <div style="padding:10px;border-radius:var(--border-radius-md);background:#EAF3DE;border:0.5px solid #97C459">
+            <div style="font-size:11px;font-weight:500;color:#3B6D11;margin-bottom:6px">Use thinking mode for</div>
+            <div style="font-size:11px;color:#3B6D11;line-height:1.6">Algorithm design<br>Hard bug tracing<br>Architecture decisions<br>Security audits<br>Performance optimization</div>
+          </div>
+          <div style="padding:10px;border-radius:var(--border-radius-md);background:#FAECE7;border:0.5px solid #F0997B">
+            <div style="font-size:11px;font-weight:500;color:#993C1D;margin-bottom:6px">Skip thinking mode for</div>
+            <div style="font-size:11px;color:#993C1D;line-height:1.6">Autocomplete<br>Syntax fixes<br>Boilerplate code<br>Documentation<br>Config files</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step s4">
+      <div class="step-head" onclick="toggle(this)">
+        <div class="step-num">5</div>
+        <span class="step-name">Context window — only what you need</span>
+        <span class="step-tag c-save">High impact</span>
+        <span class="step-arr">›</span>
+      </div>
+      <div class="step-body">
+        <div class="why">More context = more input tokens = higher cost. Cascade's Fast Context and swe-grep handle retrieval automatically — don't over-include files manually.</div>
+        <div class="prompt-tip"><b>128K–200K context:</b> Use for most tasks. Sufficient for single features and small projects.<br><br><b>1M context (Claude Sonnet 4.5 1M / Gemini 3.1 Pro):</b> Only when you genuinely need the entire repo in memory — monorepo migration, full-system analysis. Costs significantly more per request.<br><br><b>Let Cascade decide:</b> Trust swe-grep and Fast Context to pull relevant files automatically. Manually @mentioning entire directories wastes input tokens.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+<script>
+function switchPhase(n) {
+  document.querySelectorAll('.content').forEach((el,i) => {
+    el.classList.toggle('show', i === n);
+  });
+  document.querySelectorAll('.pnav').forEach((el,i) => {
+    el.classList.toggle('active', i === n);
+  });
+}
+function toggle(head) {
+  const body = head.nextElementSibling;
+  const arr = head.querySelector('.step-arr');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  arr.classList.toggle('open', !isOpen);
+}
+</script>
